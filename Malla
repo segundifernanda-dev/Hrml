@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Malla Interactiva de Derecho</title>
+<style>
+    :root {
+        --gris: #d9d9d9;
+        --cafe: #d2b48c;
+        --rojo: #e7b3b3;
+        --verde: #c7e7c1;
+        --azul: #bcd3f2;
+        --morado: #d6c4f5;
+        --amarillo: #f9f3c2;
+
+        --bg: #f5f5f5;
+        --card: #ffffff;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: var(--bg);
+        padding: 20px;
+    }
+
+    h2 {
+        margin-top: 40px;
+        border-left: 5px solid #555;
+        padding-left: 10px;
+    }
+
+    .materia {
+        padding: 10px;
+        margin: 5px 0;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        background: var(--card);
+        border-left: 8px solid #0002;
+    }
+
+    .materia[data-area="general"] { background: var(--gris); }
+    .materia[data-area="civil"] { background: var(--cafe); }
+    .materia[data-area="penal"] { background: var(--rojo); }
+    .materia[data-area="laboral"] { background: var(--verde); }
+    .materia[data-area="constitucional"] { background: var(--azul); }
+    .materia[data-area="internacional"] { background: var(--morado); }
+    .materia[data-area="lenguas"] { background: var(--amarillo); }
+
+    .bloqueada {
+        opacity: 0.5;
+        filter: grayscale(1);
+    }
+
+    label {
+        font-weight: bold;
+    }
+
+    .req {
+        font-size: 12px;
+        color: #222;
+    }
+</style>
+</head>
+<body>
+
+<h1>Malla Interactiva – Derecho</h1>
+<p>Marca las materias ya cursadas. Las que dependan de un requisito se desbloquearán automáticamente.</p>
+
+<div id="malla"></div>
+
+<script>
+const materias = [
+    /* ================== 1ER SEMESTRE ================== */
+    {id:"TCDS-001", nombre:"Introducción a las ciencias sociales", req:[], area:"general", semestre:1},
+    {id:"TCDS-002", nombre:"Técnicas de expresión oral y escrita", req:[], area:"general", semestre:1},
+    {id:"TCDS-003", nombre:"Derechos humanos, cultura y democracia", req:[], area:"constitucional", semestre:1},
+    {id:"LDES-002", nombre:"Introducción al derecho", req:[], area:"general", semestre:1},
+    {id:"LDES-004", nombre:"Historia del derecho", req:[], area:"general", semestre:1},
+    {id:"FGUS-002", nombre:"Habilidades del pensamiento complejo", req:[], area:"general", semestre:1},
+    {id:"FGUS-004", nombre:"Lengua extranjera I", req:[], area:"lenguas", semestre:1},
+
+    /* ================== 2DO SEMESTRE ================== */
+    {id:"TCDS-005", nombre:"Métodos de investigación", req:[], area:"general", semestre:2},
+    {id:"LDES-008", nombre:"Derecho romano", req:[], area:"civil", semestre:2},
+    {id:"TCDS-004", nombre:"Protección de datos personales", req:[], area:"constitucional", semestre:2},
+    {id:"LDES-007", nombre:"Personas y familia", req:["LDES-002"], area:"civil", semestre:2},
+    {id:"FGUS-001", nombre:"Formación humana y social", req:[], area:"general", semestre:2},
+    {id:"LDES-006", nombre:"Teorías del estado", req:[], area:"constitucional", semestre:2},
+    {id:"FGUS-005", nombre:"Lengua extranjera II", req:["FGUS-004"], area:"lenguas", semestre:2},
+
+    /* ================== 3ER SEMESTRE ================== */
+    {id:"LDES-253", nombre:"Relaciones individuales de trabajo", req:[], area:"laboral", semestre:3},
+    {id:"LDES-251", nombre:"Dogmática penal (general)", req:["LDES-008"], area:"penal", semestre:3},
+    {id:"LDES-252", nombre:"Bienes y sucesiones", req:["LDES-007"], area:"civil", semestre:3},
+    {id:"LDES-254", nombre:"Teoría general del derecho", req:["LDES-002"], area:"general", semestre:3},
+    {id:"LDES-009", nombre:"Teoría de la constitución", req:["LDES-006"], area:"constitucional", semestre:3},
+    {id:"LDES-010", nombre:"Sistemas jurídicos contemporáneos", req:["LDES-006"], area:"constitucional", semestre:3},
+    {id:"FGUS-006", nombre:"Lengua extranjera III", req:["FGUS-005"], area:"lenguas", semestre:3},
+
+    /* ================== 4TO SEMESTRE ================== */
+    {id:"LDES-011", nombre:"Teoría del proceso", req:["TCDS-001"], area:"constitucional", semestre:4},
+    {id:"LDES-263", nombre:"Relaciones colectivas del trabajo", req:["LDES-253"], area:"laboral", semestre:4},
+    {id:"LDES-255", nombre:"Dogmática penal (especial)", req:["LDES-251"], area:"penal", semestre:4},
+    {id:"LDES-256", nombre:"Obligaciones", req:["LDES-252"], area:"civil", semestre:4},
+    {id:"LDES-283", nombre:"Filosofía del derecho", req:["LDES-254"], area:"general", semestre:4},
+    {id:"TCDS-006", nombre:"Sistema constitucional mexicano", req:["LDES-009"], area:"constitucional", semestre:4},
+    {id:"FGUS-007", nombre:"Lengua extranjera IV", req:["FGUS-006"], area:"lenguas", semestre:4},
+
+    /* ================== 5TO SEMESTRE ================== */
+    {id:"LDES-264", nombre:"Procesal del trabajo", req:["LDES-263"], area:"laboral", semestre:5},
+    {id:"LDES-266", nombre:"Derecho agrario", req:["LDES-263"], area:"laboral", semestre:5},
+    {id:"LDES-269", nombre:"Procesal penal", req:["LDES-255","LDES-011"], area:"penal", semestre:5},
+    {id:"LDES-257", nombre:"Contratos civiles", req:["LDES-256"], area:"civil", semestre:5},
+    {id:"LDES-284", nombre:"Argumentación jurídica", req:["LDES-283"], area:"general", semestre:5},
+    {id:"LDES-276", nombre:"Derecho administrativo", req:["TCDS-006"], area:"constitucional", semestre:5},
+
+    /* ================== 6TO SEMESTRE ================== */
+    {id:"LDES-267", nombre:"Procesal agrario", req:["LDES-266"], area:"laboral", semestre:6},
+    {id:"LDES-271", nombre:"Ejecución de penas", req:["LDES-269"], area:"penal", semestre:6},
+    {id:"LDES-258", nombre:"Procesal civil", req:["LDES-257"], area:"civil", semestre:6},
+    {id:"LDES-260", nombre:"Derecho mercantil", req:["LDES-257"], area:"civil", semestre:6},
+    {id:"LDES-273", nombre:"Amparo I", req:["LDES-284"], area:"constitucional", semestre:6},
+    {id:"LDES-277", nombre:"Contencioso administrativo", req:["LDES-276"], area:"constitucional", semestre:6},
+    {id:"LDES-280", nombre:"Derecho económico", req:["LDES-276"], area:"constitucional", semestre:6},
+
+    /* ================== 7MO SEMESTRE ================== */
+    {id:"LDES-265", nombre:"Derecho de la seguridad social", req:["LDES-264","LDES-267"], area:"laboral", semestre:7},
+    {id:"LDES-270", nombre:"Medicina forense", req:["LDES-269"], area:"penal", semestre:7},
+    {id:"LDES-259", nombre:"Procesal familiar", req:["LDES-258"], area:"civil", semestre:7},
+    {id:"LDES-261", nombre:"Procesal mercantil", req:["LDES-260"], area:"civil", semestre:7},
+    {id:"LDES-274", nombre:"Amparo II", req:["LDES-273"], area:"constitucional", semestre:7},
+    {id:"LDES-281", nombre:"Derecho internacional público", req:["LDES-280"], area:"internacional", semestre:7},
+    {id:"LDES-278", nombre:"Derecho fiscal", req:["LDES-276"], area:"constitucional", semestre:7},
+
+    /* ================== 8VO SEMESTRE ================== */
+    {id:"LDES-272", nombre:"Litigación oral", req:["LDES-271","LDES-270"], area:"penal", semestre:8},
+    {id:"LDES-262", nombre:"Notarial y registral", req:["LDES-259","LDES-261"], area:"civil", semestre:8},
+    {id:"LDES-268", nombre:"Derecho ambiental", req:["LDES-276","LDES-281"], area:"internacional", semestre:8},
+    {id:"LDES-275", nombre:"Derecho electoral", req:["LDES-276","LDES-274"], area:"constitucional", semestre:8},
+    {id:"LDES-282", nombre:"Internacional privado", req:["LDES-281"], area:"internacional", semestre:8},
+    {id:"LDES-279", nombre:"Procesal fiscal", req:["LDES-278","LDES-277"], area:"constitucional", semestre:8},
+];
+
+/* Render dinámico por semestres */
+const cont = document.getElementById("malla");
+
+for (let s = 1; s <= 8; s++) {
+    const h2 = document.createElement("h2");
+    h2.textContent = `${s}° Semestre`;
+    cont.appendChild(h2);
+
+    materias.filter(m => m.semestre === s).forEach(m => {
+        const div = document.createElement("div");
+        div.className = "materia bloqueada";
+        div.dataset.id = m.id;
+        div.dataset.area = m.area;
+
+        div.innerHTML = `
+            <label><input type="checkbox" data-id="${m.id}"> ${m.nombre}</label>
+            <span class="req">Requisito: ${m.req.length ? m.req.join(", ") : "Ninguno"}</span>
+        `;
+        cont.appendChild(div);
+    });
+}
+
+function actualizarBloqueos() {
+    const tomadas = [...document.querySelectorAll("input[type=checkbox]:checked")].map(i => i.dataset.id);
+
+    materias.forEach(m => {
+        const div = document.querySelector(`[data-id="${m.id}"]`);
+        const ok = m.req.every(r => tomadas.includes(r));
+
+        div.classList.toggle("bloqueada", !ok);
+        div.querySelector("input").disabled = !ok;
+    });
+}
+
+document.querySelectorAll("input[type=checkbox]").forEach(chk => {
+    chk.addEventListener("change", actualizarBloqueos);
+});
+
+actualizarBloqueos();
+</script>
+
+</body>
+</html>
